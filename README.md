@@ -33,53 +33,45 @@ Todas saem direto dos itinerários. Não usamos rede bipartida.
 
    Os detalhes e as fontes estão em [`docs/trabalhos-parecidos.md`](docs/trabalhos-parecidos.md).
 
-As tabelas e figuras não ficam no repositório: rode os scripts abaixo e elas saem em `results/`.
+Todo o código está em [`rede_onibus_curitiba.ipynb`](rede_onibus_curitiba.ipynb), com as tabelas e figuras já gravadas. Dá para ler o notebook aqui no GitHub sem rodar nada.
 
 ## Como rodar
 
-Precisa do [uv](https://docs.astral.sh/uv/). Cada script declara as próprias dependências (PEP 723). Rode da raiz do repositório, nesta ordem.
+Precisa do [uv](https://docs.astral.sh/uv/) e de Python 3.13.
 
 ```bash
-uv run scripts/00_baixar_dados.py      # URBS (3 anos) e malha do IBGE; confere o sha256 em data/manifest.csv
-uv run scripts/01_parse_urbs.py
-uv run scripts/02_agrupar_paradas.py
-uv run scripts/03_frequencia.py
-uv run scripts/04_rede_L.py
-uv run scripts/05_parada_bairro.py
-uv run scripts/checks.py               # falha se alguma contagem esperada mudar
+uv venv --python 3.13
+uv pip install -r requirements.txt jupyterlab
+uv run jupyter lab rede_onibus_curitiba.ipynb
 ```
 
-Análises. Em 8 GB de RAM, rode um script pesado por vez.
+Depois, `Run All`. O notebook baixa os dados da URBS e do IBGE, monta as redes e roda as análises. A execução completa leva cerca de 1 hora num computador com 8 GB de RAM. As seções lentas são a 4 (centralidades e nulos) e a 10 (jackknife).
 
-```bash
-uv run scripts/10_redes_P_C.py         # GraphML para o Gephi e tamanho de L, P e C
-uv run scripts/11_estrutura.py         # básicas, grau em L e P, nulos, mundo pequeno, assortatividade (~15 min)
-uv run scripts/12_centralidades.py     # intermediação, concentração vs nulos, intermediação × grau, s(k) (~35 min)
-uv run scripts/13_comunidades.py       # Louvain e Leiden, 9 resoluções x 30 sementes (~4 min)
-uv run scripts/14_gnn.py               # previsão de ligações com GAE, Feedforward e heurísticas (~2 min)
-uv run scripts/16_evolucao_linhas.py   # destino de cada linha e partidas por categoria
-uv run scripts/17_elos_fracos.py       # teste de Onnela com peso bruto e backbone (~2 min)
-OMP_NUM_THREADS=1 uv run scripts/20_cenarios_falha.py   # fechamento de pontos, falha e ataque (~35 min por ano)
-uv run scripts/21_centro_periferia.py  # Molloy-Reed, área sob a curva, dano por bairro, figuras
-OMP_NUM_THREADS=1 uv run scripts/22_sensibilidade.py --conjuntos raios exclusoes datas jackknife
-uv run scripts/22_sensibilidade.py --so-juntar
-```
+Tudo usa `SEED = 42`. Duas execuções dão os mesmos números.
 
-Tudo usa `SEED = 42`, e duas execuções dão o mesmo resultado. Os parâmetros (anos, raio, exclusões, sistema de coordenadas) ficam em `scripts/config.json`.
+## Seções do notebook
+
+| Seção | O que faz | Saídas principais |
+| --- | --- | --- |
+| 1. Dados | baixa e trata os arquivos da URBS de 10/10 de 2018, 2022 e 2026 | `data/processed/*.csv` |
+| 2. As três redes | agrupa paradas (50 m) e monta L, P e C-space, sem rede bipartida | `nodes.csv`, `edges_L_AAAA.csv` |
+| 3. Estrutura | tamanho, caminho médio, clustering e distribuição de grau | `tab_basicas`, `tab_ajuste_grau`, `fig_ccdf_grau` |
+| 4. Poucos pontos? | intermediação no L e no P-space, concentração contra dois nulos | `tab_concentracao`, `fig_concentracao`, `fig_intermed_grau_2026` |
+| 5. Comunidades | Louvain e comparação com os bairros | `tab_comunidades`, `fig_mapa_comunidades_2026` |
+| 6. GNN | previsão de ligações com GAE, feedforward e heurísticas | `tab_previsao_*`, `fig_previsao_ligacoes` |
+| 7. Cortes de oferta | destino de cada linha e partidas por categoria | `tab_destino_linhas`, `tab_partidas_categoria` |
+| 8. Laços fracos | teste de Onnela com peso bruto e backbone | `tab_onnela_AAAA`, `tab_elos_fracos`, `fig_onnela` |
+| 9. Falhas | fechamento de pontos, dano por bairro, falha ao acaso, ataque e desvio | `tab_pontos_integracao`, `tab_dano_bairro`, `tab_molloy_reed`, `tab_desvio_topo`, `fig_robustez` |
+| 10. Sensibilidade | raio de agrupamento e jackknife de linhas | `tab_sensibilidade_raio`, `tab_mudanca_anos_jackknife` |
 
 ## Estrutura
 
 | Caminho | Conteúdo |
 | --- | --- |
-| `scripts/00` a `05`, `checks.py` | download, limpeza, agrupamento de paradas, frequência e rede L |
-| `scripts/10` a `14` | estrutura, centralidades, comunidades e GNN |
-| `scripts/16`, `17` | evolução das linhas e laços fracos |
-| `scripts/20` a `22` | cenários de falha, centro × periferia e sensibilidades |
-| `scripts/redes.py` | montagem das redes L, P e C, distâncias e modelos nulos |
-| `scripts/cenarios.py` | baldeações após remover pontos (modos "passa direto" e "via bloqueada") |
-| `results/` | criada ao rodar: tabelas (`tab_*.csv`), resumos (`metricas_*.json`) e figuras (fora do Git) |
+| `rede_onibus_curitiba.ipynb` | todo o código (1.326 linhas), com as saídas gravadas |
+| `requirements.txt` | versões fixas das bibliotecas |
 | `docs/trabalhos-parecidos.md` | pesquisa de trabalhos parecidos e o que aproveitamos |
-| `data/` | `manifest.csv` versionado; `raw/` e `processed/` são gerados pelos scripts |
+| `data/` e `results/` | criadas ao rodar o notebook: dados baixados, tabelas (`tab_*.csv`) e figuras (fora do Git) |
 
 ## Limites
 
