@@ -1,0 +1,21 @@
+{
+  "anos": [2018, 2022, 2026],
+  "snapshot": "10_10",
+  "datas_vizinhas": ["10_08", "10_09", "10_11", "10_14"],
+  "urbs_base": "https://dadosabertos.c3sl.ufpr.br/curitibaurbs/",
+  "urbs_tipos": ["pontosLinha", "linhas", "tabelaLinha"],
+  "malha_bairros_url": "https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/malha_com_atributos/bairros/gpkg/UF/PR/PR_bairros_CD2022.gpkg",
+  "od_url": "https://ippuc.org.br/storage/uploads/7db4ad11-c040-4154-af5b-b1408de6f1ef/Viagens.zip",
+  "crs_metrico": "EPSG:31982",
+  "raio_agrupamento_m": 50,
+  "raio_ponto_controle_m": 150,
+  "cd_mun_curitiba": "4106902",
+  "tolerancia_divisa_m": 30,
+  "caixa": {"lat": [-25.70, -25.30], "lon": [-49.45, -49.10]},
+  "exclusoes": {
+    "ativas": true,
+    "categorias": ["madrugueiro", "jardineira", "servico_aos_operadores"],
+    "cods": ["979"],
+    "sem_cadastro": true
+  }
+}

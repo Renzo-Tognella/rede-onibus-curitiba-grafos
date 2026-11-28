@@ -1,0 +1,27 @@
+# Dados baixados e intermediários (00_baixar_dados.py recria; sha256 em data/manifest.csv)
+data/raw/
+data/processed/
+
+# Saídas das análises (os scripts recriam tabelas, resumos e figuras)
+results/
+*.graphml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Segredos e configuração local
+.env
+.env.*
+
+# Editor e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
