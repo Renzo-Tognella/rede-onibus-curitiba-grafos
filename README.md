@@ -22,8 +22,8 @@ Todas saem direto dos itinerários. Não usamos rede bipartida.
 
 ## Resultados principais
 
-1. **Para trocar de ônibus, a rede depende de poucos pontos.** Metade das baldeações passa por 23 paradas: 19 terminais, as praças Rui Barbosa e Tiradentes e os tubos Comendador Fontana e Passeio Público. Para atravessar a cidade, não: no trajeto pela rua, a intermediação é menos concentrada que num nulo com a mesma geografia (z de −7 a −9).
-2. **Quando um ponto fecha, sofre a periferia e quem depende de um ponto só.** O dano cresce com a distância ao Centro (ρ 0,61 a 0,67). 15 dos 75 bairros concentram metade do dano num único ponto. Exemplo: com o Pinheirinho fechado, o Caximba faz uma baldeação a mais.
+1. **Para trocar de ônibus, a rede depende de poucos pontos.** Em 2026, metade das baldeações passa por 23 paradas (eram 31 em 2018 e 24 em 2022): 18 terminais, as praças Rui Barbosa e Tiradentes, a Estação Central e os tubos Comendador Fontana e Passeio Público. Para atravessar a cidade, não: no trajeto pela rua, a intermediação é menos concentrada que num nulo com a mesma geografia (z de −8 a −9).
+2. **Quando um ponto fecha, sofre a periferia e quem depende de um ponto só.** O dano cresce com a distância ao Centro (ρ 0,61 a 0,67). Em 2026, 15 dos 75 bairros concentram metade do dano num único ponto. Exemplo: com o Pinheirinho fechado, o Caximba faz uma baldeação a mais.
 3. **Laços fracos ao contrário do de Onnela.** Tirar primeiro os trechos com poucos ônibus quase não parte a rede, porque eles ficam nas pontas. Com o peso relativo (backbone), esse efeito some.
 4. **O corte de 2018 a 2022 (−20% de oferta) caiu no miolo.** O Centro perdeu 40% das partidas. A recuperação de 2026 devolveu um terço e foi para outros bairros. O desenho da rede quase não mudou (jackknife por linha).
 5. **Ao lado de outras cidades:**
@@ -45,9 +45,9 @@ uv pip install -r requirements.txt jupyterlab
 uv run jupyter lab rede_onibus_curitiba.ipynb
 ```
 
-Depois, `Run All`. O notebook baixa os dados da URBS e do IBGE, monta as redes e roda as análises. A execução completa leva cerca de 1 hora num computador com 8 GB de RAM. As seções lentas são a 4 (centralidades e nulos) e a 10 (jackknife).
+Depois, `Run All`. O notebook baixa os dados da URBS e do IBGE, monta as redes e roda as análises. A execução completa leva cerca de 1 hora num computador com 8 GB de RAM. As seções lentas são a 4 (centralidades e nulos), a 9 (fechamentos) e a 10 (jackknife).
 
-Tudo usa `SEED = 42`. Duas execuções dão os mesmos números.
+Tudo usa `SEED = 42`, com um gerador de números aleatórios por análise e por ano: tirar uma análise não muda os sorteios das outras.
 
 ## Seções do notebook
 
@@ -56,19 +56,20 @@ Tudo usa `SEED = 42`. Duas execuções dão os mesmos números.
 | 1. Dados | baixa e trata os arquivos da URBS de 10/10 de 2018, 2022 e 2026 | `data/processed/*.csv` |
 | 2. As três redes | agrupa paradas (50 m) e monta L, P e C-space, sem rede bipartida | `nodes.csv`, `edges_L_AAAA.csv` |
 | 3. Estrutura | tamanho, caminho médio, clustering e distribuição de grau | `tab_basicas`, `tab_ajuste_grau`, `fig_ccdf_grau` |
-| 4. Poucos pontos? | intermediação no L e no P-space, concentração contra dois nulos | `tab_concentracao`, `fig_concentracao`, `fig_intermed_grau_2026` |
+| 4. Poucos pontos? | intermediação no L e no P-space (exata, sem amostra), concentração contra dois nulos | `tab_concentracao`, `tab_concentracao_troca`, `tab_top_paradas`, `fig_intermed_grau_2026` |
 | 5. Comunidades | Louvain e comparação com os bairros | `tab_comunidades`, `fig_mapa_comunidades_2026` |
-| 6. GNN | previsão de ligações com GAE, feedforward e heurísticas | `tab_previsao_*`, `fig_previsao_ligacoes` |
-| 7. Cortes de oferta | destino de cada linha e partidas por categoria | `tab_destino_linhas`, `tab_partidas_categoria` |
-| 8. Laços fracos | teste de Onnela com peso bruto e backbone | `tab_onnela_AAAA`, `tab_elos_fracos`, `fig_onnela` |
-| 9. Falhas | fechamento de pontos, dano por bairro, falha ao acaso, ataque e desvio | `tab_pontos_integracao`, `tab_dano_bairro`, `tab_molloy_reed`, `tab_desvio_topo`, `fig_robustez` |
+| 6. GNN | previsão de ligações com GAE, feedforward e heurísticas; contagem de trechos novos e extintos | `tab_previsao_*`, `tab_trechos_novos`, `fig_previsao_ligacoes` |
+| 7. Cortes de oferta | destino de cada linha, partidas por categoria e por bairro | `tab_destino_linhas`, `tab_partidas_categoria`, `tab_partidas_bairro` |
+| 8. Laços fracos | teste de Onnela com peso bruto e backbone; onde ficam os trechos fracos | `tab_onnela_AAAA`, `tab_elos_fracos`, `tab_pontes_por_quarto`, `trechos_AAAA.csv` |
+| 9. Falhas | fechamento de pontos, dano por bairro, bairros que dependem de um ponto só, falha ao acaso, ataque e desvio | `tab_pontos_integracao`, `tab_dano_bairro`, `tab_pendurados`, `tab_dano_entre_anos`, `tab_molloy_reed`, `tab_desvio_topo` |
 | 10. Sensibilidade | raio de agrupamento e jackknife de linhas | `tab_sensibilidade_raio`, `tab_mudanca_anos_jackknife` |
+| 11. Figuras da apresentação | refaz as 15 figuras dos slides só a partir das tabelas gravadas (cerca de 1 minuto) | `results/figuras/slides/*.png` |
 
 ## Estrutura
 
 | Caminho | Conteúdo |
 | --- | --- |
-| `rede_onibus_curitiba.ipynb` | todo o código (1.326 linhas), com as saídas gravadas |
+| `rede_onibus_curitiba.ipynb` | todo o código (1.818 linhas), com as saídas gravadas |
 | `requirements.txt` | versões fixas das bibliotecas |
 | `docs/trabalhos-parecidos.md` | pesquisa de trabalhos parecidos e o que aproveitamos |
 | `data/` e `results/` | criadas ao rodar o notebook: dados baixados, tabelas (`tab_*.csv`) e figuras (fora do Git) |
@@ -78,7 +79,7 @@ Tudo usa `SEED = 42`. Duas execuções dão os mesmos números.
 - São horários programados, não realizados.
 - As distâncias são em linha reta, não pela rua.
 - Cada parada pesa igual no bairro, sem dado de população ou de demanda.
-- A intermediação no P-space é estimada com 500 paradas de origem.
+- O efeito de fechar a Praça Rui Barbosa depende do raio usado para agrupar as paradas (seção 10).
 - Não há validação com a pesquisa Origem-Destino.
 
 ## Referências principais
